@@ -5,6 +5,7 @@ import argparse
 import io
 import json
 import os
+import re
 import runpy
 import stat
 import tempfile
@@ -428,6 +429,133 @@ class PrayerTimesBackendTest(unittest.TestCase):
 
         self.assertEqual(result["locationLabel"], "Istanbul, Turkey")
         self.assertEqual(len(requests), 1)
+
+
+# A `Text` object declaration, optionally qualified (`import QtQuick as Quick`).
+QML_TEXT_DECLARATION = re.compile(r"(?<![\w.])(?:[A-Za-z_]\w*\.)?Text\s*\{")
+QML_PLAIN_TEXT_BINDING = re.compile(
+    r"(?:^|;)\s*textFormat\s*:\s*(?:[A-Za-z_]\w*\.)?Text\.PlainText\s*(?:;|$)",
+    re.MULTILINE,
+)
+
+
+def blank_qml_comments_and_strings(source: str) -> str:
+    """Replace comments and string literals with spaces, keeping newlines.
+
+    What is left is only code, so neither a commented-out binding nor one
+    inside a string can count, and line numbers stay the same.
+    """
+    code: list[str] = []
+    index, length = 0, len(source)
+    while index < length:
+        if source.startswith("//", index):
+            end = source.find("\n", index)
+            end = length if end < 0 else end
+        elif source.startswith("/*", index):
+            end = source.find("*/", index + 2)
+            end = length if end < 0 else end + 2
+        elif source[index] in "\"'`":
+            quote, end = source[index], index + 1
+            while end < length and source[end] != quote:
+                end += 2 if source[end] == "\\" else 1
+            end = min(end + 1, length)
+        else:
+            code.append(source[index])
+            index += 1
+            continue
+        code.append(re.sub(r"[^\n]", " ", source[index:end]))
+        index = end
+    return "".join(code)
+
+
+def qml_text_blocks(source: str) -> list[tuple[int, str]]:
+    """Return (line, direct body) for each `Text { ... }` element in QML source.
+
+    Comments and strings are blanked first. Nested child elements are left out
+    of the body, so only bindings on the Text element itself count.
+    """
+    code = blank_qml_comments_and_strings(source)
+    blocks: list[tuple[int, str]] = []
+    for match in QML_TEXT_DECLARATION.finditer(code):
+        depth, index, body = 1, match.end(), []
+        while depth and index < len(code):
+            char = code[index]
+            if char == "{":
+                depth += 1
+            elif char == "}":
+                depth -= 1
+            elif depth == 1:
+                body.append(char)
+            index += 1
+        blocks.append((code.count("\n", 0, match.start()) + 1, "".join(body)))
+    return blocks
+
+
+def qml_text_without_plain_format(source: str) -> list[int]:
+    return [
+        line
+        for line, body in qml_text_blocks(source)
+        if not QML_PLAIN_TEXT_BINDING.search(body)
+    ]
+
+
+class QmlTextFormatTest(unittest.TestCase):
+    """Provider and backend strings must never be rendered as rich text.
+
+    Qt's default `AutoText` renders anything that looks like markup, so a
+    location name such as `<img src="https://host/">` from a geolocation or
+    geocoding response would make the shell fetch that URL and disclose the
+    user's IP address. Omarchy's own Ui components already use plain text.
+    """
+
+    def test_checker_flags_text_elements_without_plain_format(self) -> None:
+        source = """\
+import QtQuick as Quick
+Item {
+  // Text { }
+  Text {
+    textFormat: Text.PlainText
+    text: "{ \\"braces\\" in strings } // and slashes"
+  }
+  Text {
+    text: root.locationLabel  // textFormat: Text.PlainText
+    Text { textFormat: Text.PlainText }
+  }
+  Text {
+    /*
+    textFormat: Text.PlainText
+    */
+    text: root.locationLabel
+  }
+  Text {
+    text: `
+    textFormat: Text.PlainText
+    `
+  }
+  Text { id: inline; textFormat: Text.RichText }
+  Quick.Text { text: root.locationLabel }
+  Quick.Text { textFormat: Quick.Text.PlainText }
+}
+"""
+        self.assertEqual(
+            [line for line, _ in qml_text_blocks(source)],
+            [4, 8, 10, 12, 18, 23, 24, 25],
+        )
+        self.assertEqual(qml_text_without_plain_format(source), [8, 12, 18, 23, 24])
+
+    def test_every_plugin_text_element_renders_plain_text(self) -> None:
+        checked = 0
+        for path in sorted(REPO_ROOT.glob("*.qml")):
+            source = path.read_text(encoding="utf-8")
+            checked += len(qml_text_blocks(source))
+            with self.subTest(file=path.name):
+                self.assertEqual(
+                    qml_text_without_plain_format(source),
+                    [],
+                    f"{path.name}: Text elements at these lines need "
+                    "`textFormat: Text.PlainText`",
+                )
+        self.assertGreater(checked, 0)
 
 
 if __name__ == "__main__":

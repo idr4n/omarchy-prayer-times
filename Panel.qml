@@ -170,6 +170,7 @@ Panel {
           height: Style.space(34)
 
           Text {
+            textFormat: Text.PlainText
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             text: String.fromCodePoint(0xF0979) + (root.showSettings ? "  PRAYER SETTINGS" : "  PRAYER TIMES")  // nf-md-star-crescent
@@ -191,6 +192,7 @@ Panel {
           }
 
           Text {
+            textFormat: Text.PlainText
             anchors.right: settingsButton.left
             anchors.rightMargin: Style.space(8)
             anchors.verticalCenter: parent.verticalCenter
@@ -221,6 +223,7 @@ Panel {
               spacing: Style.space(2)
 
               Text {
+                textFormat: Text.PlainText
                 text: "NEXT"
                 color: Util.alpha(root.contentForeground, 0.56)
                 font.family: root.contentFontFamily
@@ -230,6 +233,7 @@ Panel {
               }
 
               Text {
+                textFormat: Text.PlainText
                 text: root.prayer && root.prayer.nextLabel ? root.prayer.nextLabel : "—"
                 color: root.contentForeground
                 font.family: root.contentFontFamily
@@ -238,6 +242,7 @@ Panel {
               }
 
               Text {
+                textFormat: Text.PlainText
                 text: root.prayer && root.prayer.nextTime ? "Adhan " + root.prayer.nextTime : ""
                 color: Util.alpha(root.contentForeground, 0.58)
                 font.family: root.contentFontFamily
@@ -247,6 +252,7 @@ Panel {
 
             Text {
               id: countdown
+              textFormat: Text.PlainText
               anchors.right: parent.right
               anchors.verticalCenter: parent.verticalCenter
               width: countdownMetrics.width
@@ -267,6 +273,7 @@ Panel {
           visible: root.viewState === "ok" && !root.showSettings
 
           Text {
+            textFormat: Text.PlainText
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
@@ -304,6 +311,7 @@ Panel {
               }
 
               Text {
+                textFormat: Text.PlainText
                 anchors.left: parent.left
                 anchors.leftMargin: Style.space(10)
                 anchors.verticalCenter: parent.verticalCenter
@@ -316,6 +324,7 @@ Panel {
               }
 
               Text {
+                textFormat: Text.PlainText
                 anchors.right: parent.right
                 anchors.rightMargin: Style.space(10)
                 anchors.verticalCenter: parent.verticalCenter
@@ -343,6 +352,7 @@ Panel {
             spacing: Style.space(8)
 
             Text {
+              textFormat: Text.PlainText
               width: parent.width
               horizontalAlignment: Text.AlignHCenter
               wrapMode: Text.WordWrap
@@ -357,6 +367,7 @@ Panel {
             }
 
             Text {
+              textFormat: Text.PlainText
               width: parent.width
               horizontalAlignment: Text.AlignHCenter
               text: "Press R to refresh"
@@ -386,6 +397,7 @@ Panel {
           visible: !root.showSettings
 
           Text {
+            textFormat: Text.PlainText
             anchors.left: parent.left
             anchors.right: freshness.left
             anchors.rightMargin: Style.space(8)
@@ -399,6 +411,7 @@ Panel {
 
           Text {
             id: freshness
+            textFormat: Text.PlainText
             anchors.right: refreshHint.left
             anchors.rightMargin: Style.space(10)
             anchors.verticalCenter: parent.verticalCenter
@@ -411,6 +424,7 @@ Panel {
 
           Text {
             id: refreshHint
+            textFormat: Text.PlainText
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             text: "R REFRESH"

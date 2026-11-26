@@ -137,6 +137,11 @@ the current Omarchy plugin bar API exposes the corresponding state as read-only.
 After shell updates, verify shortcut opening, repeated toggling, Escape,
 outside-click dismissal, and closing from settings against the live shell.
 
+Every `Text` element sets `textFormat: Text.PlainText`. Location names and
+error messages come from network providers, and Qt's default `AutoText` would
+render markup in them, including remote images that reveal the user's IP
+address. The Python suite fails on any `Text` element without it.
+
 Before release, also exercise automatic and manual locations, every bar text
 format, settings persistence, offline cache fallback, shell restart, and all
 three bar placements on both a top and a left or right bar against a current

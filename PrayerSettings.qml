@@ -168,6 +168,7 @@ FocusScope {
       }
 
       Text {
+        textFormat: Text.PlainText
         width: parent.width
         text: root.prayer && root.prayer.configuration.locationMode === "auto"
           ? "Automatic: " + (root.prayer.locationLabel || "detecting location…")
@@ -200,6 +201,7 @@ FocusScope {
       }
 
       Text {
+        textFormat: Text.PlainText
         width: parent.width
         visible: root.locationSearching && root.locationSuggestions.length === 0
         text: "Searching locations…"
@@ -314,6 +316,7 @@ FocusScope {
       }
 
       Text {
+        textFormat: Text.PlainText
         width: parent.width
         text: "Preview: " + (root.prayer ? root.prayer.displayText : "")
         color: Color.accent
@@ -379,6 +382,7 @@ FocusScope {
       }
 
       Text {
+        textFormat: Text.PlainText
         width: parent.width
         visible: root.prayer && (root.prayer.settingsSaving || root.prayer.settingsError !== "")
         text: root.prayer && root.prayer.settingsError
